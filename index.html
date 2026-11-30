@@ -221,6 +221,22 @@ details.blk .grp-b{border-top:1px solid var(--bl)}
 .row-v.mu{color:var(--t3)}.row-v.po{color:var(--g6)}
 .row-end{width:52px;flex-shrink:0;display:flex;justify-content:center}
 .row.pago .row-t{color:var(--t2)}
+/* Para pagar (v50): resumo do mês, saldo na conta e pagos no fim */
+.lv{padding:16px 18px;border:1.5px solid var(--b6)}
+.lv-l{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--b6)}.lv-l .i{width:18px;height:18px}
+.lv-v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:32px;font-weight:700;letter-spacing:-.03em;color:var(--b6);margin:6px 0 4px;line-height:1.1}.lv-v.neg{color:var(--r6)}
+.lv-s{font-size:12.5px;color:var(--t2);line-height:1.5}
+.lv-w{margin-top:10px;padding-top:10px;border-top:1px solid var(--bl);font-size:13px;color:var(--t2)}.lv-w b{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--tx)}
+.pp-res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 12px;padding:14px 18px 10px}
+.pp-res .sx-v{font-size:clamp(13px,3.6vw,18px)}
+.pp-bar{height:6px;border-radius:99px;background:var(--bl);margin:0 18px 12px;overflow:hidden}.pp-bar i{display:block;height:100%;background:var(--b6);border-radius:99px;transition:width var(--d2) var(--ease)}
+.pp-atr{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.4;color:var(--r6);margin:0 18px 12px}.pp-atr .i{width:15px;height:15px;flex:0 0 auto;margin-top:1px}
+.pp-sal{margin:0 14px 14px;padding:12px 14px;border-radius:var(--rs);background:var(--ap)}.pp-sh{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pp-st{flex:1;min-width:0}.pp-sv{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:20px;font-weight:700;letter-spacing:-.03em;margin-top:2px}.pp-sv.al{color:var(--r6)}.pp-sv.mu{color:var(--t3)}
+.pp-ss{font-size:12px;color:var(--t2);line-height:1.45;margin-top:6px}.pp-ss b{font-weight:600;color:var(--tx)}
+.btn.pp-sb{flex:0 0 auto;border-radius:99px;background:var(--wh);border:1px solid var(--g4)}.pp-sb .i{width:16px;height:16px}
+.pp-g{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.04em;padding:14px 18px 4px;border-top:1px solid var(--bl)}.pp-g .i{width:14px;height:14px}
+.pp-pg .row-main{opacity:.6}.pp-pg .row-t{text-decoration:line-through;text-decoration-color:var(--t4)}
 .chk{width:48px;height:48px;border-radius:50%;border:0;background:0;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;color:var(--b6)}
 .ring{width:26px;height:26px;border-radius:50%;border:1.8px solid var(--t4);display:flex;align-items:center;justify-content:center;transition:transform var(--d1) var(--ease),background-color var(--d2) var(--ease),border-color var(--d2) var(--ease)}
 .ring .i{width:15px;height:15px;stroke-width:2.6;opacity:0;transform:scale(.5);transition:opacity var(--d2) var(--ease),transform var(--d2) var(--ease)}
@@ -1519,6 +1535,84 @@ function linhaConta(i,m){var ym=Fin.ym(DB.curYear,m);
   var d=achar('despesas',i.id);if(!d)return '';var pend=i.status!=='Pago',sub=[],vt=vencTxt(d.venc),lf=lancForma(d.name,m);
   if(vt)sub.push(esc(vt));if(lf.cred)sub.push(fm(Fin.r(lf.cred))+' no cartão já está na fatura');if(!pend)sub.push(i.pagoLanc?'pago no Pix ou débito':'pago');
   return '<li class="row'+(pend?'':' pago')+'"><button class="row-main" data-acao="eU" data-id="'+esc(d.id)+'" data-m="'+m+'"><span class="ic">'+giD(d)+'</span><span class="row-tx"><span class="row-t">'+esc(d.name)+'</span>'+(sub.length?'<span class="row-s">'+sub.join(' · ')+'</span>':'')+'</span><span class="row-v">'+fm(i.valor)+'</span></button>'+(pend?'<span class="row-end"><button class="chk" data-acao="qp" data-id="'+esc(d.id)+'" data-m="'+m+'" aria-label="Marcar '+esc(d.name)+' como pago">'+ring()+'</button></span>':'<span class="row-end" title="Pago">'+ring('ok')+'</span>')+'</li>'}
+// ===== Livre para gastar (v50): só exibição com números do motor =====
+// sobra do mês (Fin.totaisMes) menos o que o mês seguinte precisa para fechar em zero: max(0, −(saldo − sobra anterior) do mês seguinte)
+function htmlLivre(m){var t=T(m),mN=(m+1)%12,aN=m===11?String(Number(DB.curYear)+1):DB.curYear,tN=DB.years[aN]?T(mN,aN):null,mes=MN[m].toLowerCase(),MesN=MN[mN];
+  var precisa=tN?Math.max(0,-(Fin.c(tN.saldo)-Fin.c(tN.sobraAnterior))):0,lv=Fin.c(t.saldo)-precisa;
+  var ym=Fin.ym(DB.curYear,m),hj=hojeYM(),dm=new Date(Number(DB.curYear),m+1,0).getDate(),dias=ym===hj?dm-new Date().getDate()+1:ym>hj?dm:0,sem=Math.ceil(dias/7);
+  var sub=[];
+  if(!tN)sub.push(esc(aN)+' ainda não está no planejamento: o valor é a sobra de '+mes+'.');
+  else if(lv>=0)sub.push(MesN+' fecha em zero se gastar até isso.');
+  else sub.push('Passou do limite: '+MesN.toLowerCase()+' não fecha em zero.');
+  sub.push('Sobra de '+mes+' '+fm(t.saldo)+(precisa>0?' − '+fm(Fin.r(precisa))+' que '+MesN.toLowerCase()+' precisa':''));
+  var h='<section class="card lv" id="lvCard" aria-label="Livre para gastar em '+mes+'"><div class="lv-l">'+svg('pay')+'Livre para gastar em '+mes+'</div>';
+  h+='<div class="lv-v'+(lv<0?' neg':'')+'" id="lvV" data-v="'+lv+'">'+fm(Fin.r(lv))+'</div><div class="lv-s">'+sub.join('<br>')+'</div>';
+  if(sem>0&&lv>0)h+='<div class="lv-w">Por semana: <b>'+fm(Fin.r(Math.floor(lv/sem)))+'</b> nas '+plural(sem,'semana')+' que faltam em '+mes+'</div>';
+  return h+'</section>'}
+// ===== Para pagar (v50): contas que saem da conta + uma fatura por cartão, resumo do mês e saldo na conta =====
+// Só leitura do motor: os itens soltos são os de "Sai da conta" (Fin.blocosMes); o que está dentro de uma fatura aparece só na fatura.
+function vaiNaFatura(d){return !!(Fin.cartaoDespesa(DB,d)||Fin.naFatura(DB,d))}
+function paraPagar(m){var ano=DB.curYear,ym=Fin.ym(ano,m),b=Fin.blocosMes(DB,ano,m),L=[],totC=0,faltaC=0,atrC=0;
+  // contas de meses anteriores sem baixa (as do cartão estão na fatura daquele mês)
+  for(var mm=0;mm<m;mm++)Y().despesas.forEach(function(d){if(stD(d,mm)==='Pendente'&&vencida(d,ano,mm)&&!vaiNaFatura(d)){atrC+=Fin.c(d.values[mm]||0);L.push({h:linhaDesp(d,mm,{atr:1}),ab:1,o:-1,dt:Fin.ym(ano,mm)+'-'+pad2(diaVenc(d.venc))})}});
+  if(b){b.conta.itens.forEach(function(i){if(i.tipo==='ajuste')return;var v=Fin.c(i.valor),ab=i.status!=='Pago'?1:0,dia=i.tipo==='lanc'?Number(String(i.data||'').split('-')[2])||99:diaVenc(i.venc);
+      totC+=v;if(ab)faltaC+=v;L.push({h:linhaConta(i,m),ab:ab,o:0,dt:ym+'-'+pad2(dia)})});
+    b.faturas.itens.forEach(function(f){var c=cartaoPorChave(f.k);if(!c)return;var fl=Fin.c(f.falta);
+      totC+=Fin.c(f.valor)-Fin.c(f.desconto||0);faltaC+=fl;L.push({h:linhaFatPP(c,f,m),ab:fl>0?1:0,o:0,dt:Fin.vencFatura(c,ano,m)||ym+'-99'})})}
+  L=L.filter(function(x){return x.h});
+  L.sort(function(a,b){return b.ab-a.ab||a.o-b.o||(a.dt<b.dt?-1:a.dt>b.dt?1:0)});
+  return {L:L,tot:totC,falta:faltaC,pago:totC-faltaC,atr:atrC,nAb:L.filter(function(x){return x.ab}).length}}
+// fatura do cartão como uma linha: bolinha paga pelo fluxo de sempre (fat-pagar); paga, o check desfaz (fat-desf); o nome abre a fatura
+function linhaFatPP(c,f,m){var paga=f.falta<=0.009,val=Fin.r(Math.max(0,Fin.c(f.valor)-Fin.c(f.desconto||0))),jp=Fin.r(Math.max(0,Fin.c(val)-Fin.c(f.falta))),vt=vencFatTxt(c,m,paga),sub=['Fatura · '+plural(f.qtd,'item','itens')];
+  if(vt)sub.push(vt);
+  if(paga)sub.push(f.desconto>0?'paga com desconto de '+fm(f.desconto):'paga');else if(jp>0)sub.push('já pago '+fm(jp));
+  var fim=!paga?'<button class="chk" data-acao="fat-pagar" data-k="'+c.k+'" aria-label="Marcar a fatura '+esc(c.n)+' como paga">'+ring()+'</button>':
+    FAT_TOK[c.k+'|'+DB.curYear+'|'+m]?'<button class="chk" data-acao="fat-desf" data-k="'+c.k+'" aria-label="Desfazer o pagamento da fatura '+esc(c.n)+'">'+ring('ok')+'</button>':'<span title="Paga">'+ring('ok')+'</span>';
+  return '<li class="row pp-fat'+(paga?' pago':'')+'"><button class="row-main" data-acao="fat-ver" data-k="'+c.k+'"><span class="ic">'+selo(c,30)+'</span><span class="row-tx"><span class="row-t">'+esc(c.n)+'</span><span class="row-s">'+sub.join(' · ')+'</span></span><span class="row-v">'+fm(paga?val:f.falta)+'</span></button><span class="row-end">'+fim+'</span></li>'}
+function htmlPPResumo(P){var pct=P.tot>0?Math.min(100,Math.round(P.pago/P.tot*100)):0,sc=saldoContaAgora();
+  var cel=function(id,t,v,cls){return '<div><div class="sx-l">'+t+'</div><div class="sx-v'+(cls?' '+cls:'')+'" id="'+id+'" data-v="'+v+'">'+fm(Fin.r(v))+'</div></div>'};
+  var h='<div class="pp-res">'+cel('ppTot','Total do mês',P.tot,'')+cel('ppPago','Já pago',P.pago,'ok')+cel('ppFalta','Falta pagar',P.falta,P.falta>0?'al':'ok')+'</div>';
+  h+='<div class="pp-bar" role="img" aria-label="'+pct+'% do mês já pago"><i style="width:'+pct+'%"></i></div>';
+  if(P.atr>0)h+='<p class="pp-atr">'+svg('clock')+'<span>Mais <b>'+fm(Fin.r(P.atr))+'</b> de contas atrasadas de meses anteriores, no topo da lista.</span></p>';
+  var btn='<button class="btn btn-s btn-sm pp-sb" data-acao="saldo-at">'+svg('edit')+(sc?'Atualizar':'Informar saldo')+'</button>';
+  h+='<div class="pp-sal"><div class="pp-sh"><div class="pp-st"><div class="sx-l">Saldo na conta</div>';
+  if(sc)h+='<div class="pp-sv'+(sc.valor<0?' al':'')+'" id="ppSaldo" data-v="'+Fin.c(sc.valor)+'">'+fm(sc.valor)+'</div></div>'+btn+'</div><div class="pp-ss">Informado: <b>'+fm(sc.inf)+'</b> em '+quandoTxt(sc.em)+'. Desce com o que você marca como pago e com os Pix e débitos lançados depois; sobe com as entradas.</div>';
+  else h+='<div class="pp-sv mu" id="ppSaldo" data-v="">—</div></div>'+btn+'</div><div class="pp-ss">Informe quanto tem hoje na conta para acompanhar o saldo descendo a cada pagamento.</div>';
+  return h+'</div>'}
+function htmlPPLista(P,mes){var ab=P.L.filter(function(x){return x.ab}),pg=P.L.filter(function(x){return !x.ab}),hs=function(a){return a.map(function(x){return x.h}).join('')};
+  if(!ab.length&&!pg.length)return '<div class="vazio">'+svg('ok')+'<b>Nada para pagar em '+mes+'</b>Nenhuma conta, parcela ou fatura no mês.</div>';
+  var h=ab.length?'<ul class="lst">'+hs(ab)+'</ul>':'<div class="vazio" style="padding:18px">'+svg('ok')+'<b>Tudo pago em '+mes+'</b></div>';
+  if(pg.length)h+='<div class="pp-g">'+svg('ok')+'Já pago em '+mes+' · '+pg.length+'</div><ul class="lst pp-pg">'+hs(pg)+'</ul>';
+  return h}
+function quandoTxt(em){var p=String(em||'').split(' '),d=p[0].split('-');return d.length===3?d[2]+'/'+d[1]+(p[1]?' às '+p[1]:''):esc(String(em||''))}
+// Saldo na conta: config saldoConta = {valor, em:'AAAA-MM-DD HH:MM', ts, base:{'AAAA-MM': centavos já pagos naquela hora}}.
+// Exibição apenas (a sobra continua a do motor): saldo informado − o que foi marcado como pago depois (contas e faturas,
+// do mês informado e dos 2 seguintes) − Pix e débitos lançados depois + entradas lançadas depois.
+var SALDO_MESES=3;
+function saldoContaCfg(){var s=cfgRaw().saldoConta;return s&&typeof s==='object'&&isFinite(Number(s.valor))&&s.em?s:null}
+function ppJanela(dia){var y0=String(dia).slice(0,7),out=[];for(var i=0;i<SALDO_MESES;i++)out.push(Fin.ymAdd(y0,i));return out}
+// centavos já pagos no mês pelas contas que saem da conta e pelas faturas (lançamentos ficam de fora: entram pela data)
+function ppPagoC(ano,m){if(!DB.years[ano])return 0;var b=Fin.blocosMes(DB,ano,m);if(!b)return 0;var t=0,pp={};
+  Fin.parcelasDoMes(DB,ano,m).forEach(function(p){pp[p.dvId]=p});
+  b.conta.itens.forEach(function(i){if(i.tipo==='ajuste'||i.tipo==='lanc')return;if(i.status==='Pago')t+=Fin.c(i.valor);else if(i.tipo==='parcela'&&pp[i.dvId])t+=Math.min(Fin.c(i.valor),Fin.c(pp[i.dvId].pago||0))});
+  b.faturas.itens.forEach(function(f){t+=Math.max(0,Fin.c(f.valor)-Fin.c(f.desconto||0)-Fin.c(f.falta))});
+  return t}
+function saldoContaAgora(){var s=saldoContaCfg();if(!s)return null;var t=Fin.c(s.valor),base=(s.base&&typeof s.base==='object')?s.base:{},ts=Number(s.ts)||0,dia=String(s.em).slice(0,10);
+  ppJanela(dia).forEach(function(k){if(DB.years[ymAno(k)])t-=ppPagoC(ymAno(k),ymMes(k))-(Number(base[k])||0)});
+  lancTodos().forEach(function(l){var lt=tsLanc(l),dep=(lt&&ts)?lt>ts:String(l.data||'')>dia;if(!dep)return;var tp=String(l.tipo||'despesa'),v=Fin.c(l.valor);
+    if(tp==='renda')t+=v;else if(tp==='despesa'&&String(l.origem||'').indexOf('credito:')!==0)t-=v});
+  return {valor:Fin.r(t),inf:Fin.r(Fin.c(s.valor)),em:s.em}}
+function gravarSaldoConta(v){var now=Date.now(),d=new Date(now),dia=diaLocal(now),base={};
+  ppJanela(dia).forEach(function(k){if(DB.years[ymAno(k)])base[k]=ppPagoC(ymAno(k),ymMes(k))});
+  Fin.setConfig(DB,{saldoConta:{valor:Fin.r(Fin.c(v)),em:dia+' '+pad2(d.getHours())+':'+pad2(d.getMinutes()),ts:now,base:base}})}
+function abrirSaldoConta(){var s=saldoContaCfg();
+  om('<h3>Saldo na conta</h3><p class="ms">Digite quanto tem agora na conta, como aparece no app do banco. Daqui em diante o app desconta o que você marcar como pago e os Pix e débitos que lançar, e soma as entradas. Não muda a sobra do mês.</p>'+
+  '<div class="fd"><label for="scV">Saldo de agora</label><input type="text" id="scV" class="lc-val" placeholder="0,00" inputmode="decimal" autocomplete="off" onkeydown="if(event.key===\'Enter\'){event.preventDefault();salvarSaldoConta()}">'+(s?'<div class="fd-h">Último informado: '+fm(s.valor)+' em '+quandoTxt(s.em)+'.</div>':'')+'</div>'+
+  '<div class="mac"><button class="btn btn-s" onclick="cmo()">'+svg('x')+'Cancelar</button><button class="btn btn-p" id="scOk" onclick="salvarSaldoConta()">'+svg('ok')+'Salvar saldo</button></div>');
+  setTimeout(function(){var e=document.getElementById('scV');if(e)e.focus()},mob()?60:140)}
+function salvarSaldoConta(){var t=String((document.getElementById('scV')||{}).value||'').trim(),v=t?lerValor(t):null;if(v===null){erroCampo('scV','Valor inválido (ex.: 2.031,60).');return}
+  var antes=cfgRaw().saldoConta;gravarSaldoConta(v);salvarLocal();cmo();
+  toast('Saldo na conta: '+fm(Fin.r(Fin.c(v))),function(){Fin.setConfig(DB,{saldoConta:antes===undefined?null:antes});salvarLocal();toast('Desfeito');R()});R()}
 function valorCampo(v){return v===null||v===undefined?'':Number(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function htmlBlocos(m){var b=Fin.blocosMes(DB,DB.curYear,m);if(!b)return '';
   var mes=MN[m].toLowerCase(),mAnt=MN[(m+11)%12].toLowerCase(),s=b.sobra,h='<section class="blc" aria-label="Resumo de '+mes+'">';
@@ -1582,13 +1676,8 @@ function linhaParc(p,ym,o){
 function pgD(m){
   var t=T(m),y=Y(),ym=Fin.ym(DB.curYear,m),pm2=PM(m),c=contagens(),rT=Fin.r(Fin.c(t.renda)+Fin.c(t.sobraAnterior)),s=t.saldo,pct=pctTxt(t.comprometimento),pctOp=t.rendaOperacional>0?Fin.c(t.despesas)/Fin.c(t.rendaOperacional)*100:0,pcd=pctTxt(t.comprometimentoDividas),re=accRe(m),cr=t.sobraAnterior;
   var mAnt=MN[(m+11)%12].toLowerCase(),mProx=MN[(m+1)%12].toLowerCase(),mes=MN[m].toLowerCase();
-  // o que precisa de acao: contas sem baixa de meses anteriores, pendentes do mes e parcelas em aberto
-  var itens=[],falta=0,nAtr=0;
-  for(var mm=0;mm<m;mm++)y.despesas.forEach(function(d){if(stD(d,mm)==='Pendente'&&vencida(d,DB.curYear,mm)){itens.push({h:linhaDesp(d,mm,{atr:1}),o:-1,dia:diaVenc(d.venc)});falta+=Fin.c(d.values[mm]||0);nAtr++}});
-  y.despesas.forEach(function(d){if(emAberto(d,m)){itens.push({h:linhaDesp(d,m),o:0,dia:diaVenc(d.venc)});falta+=Fin.c(d.values[m]||0)}});
-  pm2.forEach(function(p){if(p.status!=='Pago'){itens.push({h:linhaParc(p,ym),o:0,dia:diaVenc(p.venc)});falta+=Math.max(0,Fin.c(p.valor)-Fin.c(p.pago||0))}});
-  itens.sort(function(a,b){return a.o-b.o||a.dia-b.dia});
-  falta=Fin.r(falta);
+  // o que precisa de acao (v50): o que o motor põe em "Sai da conta" + uma linha por fatura de cartão
+  var PP=paraPagar(m),itens=PP.L.filter(function(x){return x.ab}),falta=Fin.r(PP.falta);
   var nf=y.despesas.filter(function(x){return x.tipo==='fixa'&&x.values[m]>0}).length,nv=y.despesas.filter(function(x){return x.tipo==='variavel'&&x.values[m]>0}).length;
   var h='<div class="pg on">'+avisoAnoNovo();
   // painel do mes
@@ -1599,7 +1688,7 @@ function pgD(m){
   if(fora2>0)frase+=' <span class="hx">Renda do mês: '+fm(t.rendaOperacional)+' (fora extras e empréstimos de '+fm(fora2)+'). Só com ela, '+mes+' fecharia em <strong>'+fm(t.resultadoSemExtras)+'</strong>, sem contar a sobra.</span>';
   else if(t.despesas>t.renda)frase+=' <span class="al">Despesas passam a renda do mês em <strong>'+fm(Fin.r(Fin.c(t.despesas)-Fin.c(t.renda)))+'</strong>'+(cr>0&&s>=0?'; a sobra de '+mAnt+' cobre a diferença.':'.')+'</span>';
   var kc=pct>100?'al':pct>85?'wn':'ok';
-  h+=htmlBlocos(m);
+  h+=htmlBlocos(m)+htmlLivre(m);
   h+='<section class="hero" aria-label="Resumo de '+mes+'" style="display:none"><div class="hero-top"><div><p class="hero-s">'+frase+'</p></div>';
   h=h.replace('<!--KPIS-->','<div class="blc-k"><div class="kpi"><div class="eyb">Comprometido</div><span class="kpi-v '+kc+'">'+(t.renda>0?pct.toFixed(0)+'%':'—')+'</span><span class="kpi-s">da renda do mês</span></div><button class="lk cb-lk" data-acao="conf-banco">'+svg('ok')+'Conferir com o banco</button></div>');
   h+='<div class="hero-k"><div class="kpi-old"><div class="eyb">Falta pagar</div><span class="kpi-v'+(falta>0?'':' ok')+'">'+fm(falta)+'</span><span class="kpi-s">'+(itens.length?plural(itens.length,'conta'):'Tudo pago')+'</span></div>';
@@ -1616,9 +1705,8 @@ function pgD(m){
   h+='</section>';
   if(c.at)h+='<div class="ins al"><span class="em">'+svg('clock')+'</span><button class="lk" onclick="gp(\'dividas\')">Ver dívidas</button><strong>'+plural(c.at,'dívida')+'</strong> com parcela vencida sem pagamento.</div>';
   // o que precisa de acao
-  h+='<div class="g3"><section class="card"><div class="card-h"><h2>Para pagar'+(itens.length?' <span class="tcb br2">'+itens.length+'</span>':'')+'</h2>'+(itens.length?'<span class="card-m">falta <b>'+fm(falta)+'</b></span>':'')+'</div>';
-  if(itens.length)h+='<ul class="lst">'+itens.map(function(x){return x.h}).join('')+'</ul>';
-  else h+='<div class="vazio">'+svg('ok')+'<b>Tudo pago em '+mes+'</b>Nenhuma conta ou parcela em aberto.</div>';
+  h+='<div class="g3"><section class="card pp" id="ppCard"><div class="card-h"><h2>Para pagar'+(PP.nAb?' <span class="tcb br2">'+PP.nAb+'</span>':'')+'</h2><span class="card-m">'+mes+'</span></div>';
+  h+=htmlPPResumo(PP)+htmlPPLista(PP,mes);
   h+='</section><div>';
   // proximo mes
   var mN=(m+1)%12,aN=m===11?String(Number(DB.curYear)+1):DB.curYear,tN=DB.years[aN]?T(mN,aN):null;
@@ -2436,6 +2524,7 @@ function erroCampo(id,msg){
 // Captura: roda antes do stopPropagation do modal.
 var ACOES={
   'conf-banco':function(){abrirConfBanco()},
+  'saldo-at':function(){abrirSaldoConta()},
   'res-mov':function(d){abrirLancReserva(d.mv,d.n||'')},
   'res-ed':function(d){editarReserva(d.n)},
   dlg:function(d){var f=DLG[Number(d.i)];cmo();if(f)f()},
@@ -3451,11 +3540,13 @@ function cbConta(){var m=DB.mo,v=lerValor((document.getElementById('cbV')||{}).v
 function cbCalc(){var r=cbConta(),box=document.getElementById('cbRes'),b=document.getElementById('cbOk'),mes=MN[DB.mo].toLowerCase();if(!box)return;
   if(!r){box.innerHTML='<span class="em">'+svg('info')+'</span>Digite o valor que tem nas contas.';b.disabled=true;return}
   var t='Pelo banco, '+mes+' fecha em <strong>'+fm(Fin.r(r.fim))+'</strong>. O app mostra '+fm(Fin.r(r.app))+'.';
-  if(Math.abs(r.dif)<1){t+=' Já está batendo.';b.disabled=true;b.textContent='Ajustar o app'}
+  if(Math.abs(r.dif)<1){t+=' Já está batendo.';b.disabled=false;b.textContent='Guardar o saldo na conta'}
   else{t+=r.dif<0?' Faltam '+fm(Fin.r(-r.dif))+' que saíram e não foram lançados.':' Tem '+fm(Fin.r(r.dif))+' a mais que o app.';b.disabled=false;b.textContent=(r.dif<0?'Lançar diferença de - ':'Lançar diferença de + ')+fm(Fin.r(Math.abs(r.dif)))}
   box.innerHTML='<span class="em">'+svg(r.dif<0?'info':'ok')+'</span>'+t}
 function salvarConfBanco(){var r=cbConta(),m=DB.mo;if(!r){erroCampo('cbV','Informe quanto tem nas contas (ex.: 2.031,60).');return}
-  if(Math.abs(r.dif)<1){cmo();return}
+  // o valor digitado é o saldo de agora: vira o "Saldo na conta" do Para pagar (gravado depois do acerto, que não é pagamento novo)
+  var vSaldo=lerValor(document.getElementById('cbV').value),scAntes=cfgRaw().saldoConta;
+  if(Math.abs(r.dif)<1){gravarSaldoConta(vSaldo);salvarLocal();cmo();toast('Saldo na conta: '+fm(vSaldo));R();return}
   var y=Y(),n=Fin.normNome(NOME_DIF),d=null,e=null;
   y.despesas.forEach(function(x){if(!d&&Fin.normNome(x.name)===n)d=x});y.renda.forEach(function(x){if(!e&&Fin.normNome(x.name)===n)e=x});
   if(!d){d={id:novoId('d'),name:NOME_DIF,venc:'',tipo:'variavel',values:z12(),status:s12()};y.despesas.push(d)}
@@ -3463,8 +3554,9 @@ function salvarConfBanco(){var r=cbConta(),m=DB.mo;if(!r){erroCampo('cbV','Infor
   var dA=d.values[m]||0,eA=e.values[m]||0,sA=d.status[m]||'',liq=Fin.c(eA)-Fin.c(dA)+r.dif;
   e.values[m]=liq>0?Fin.r(liq):0;d.values[m]=liq<0?Fin.r(-liq):0;d.status[m]=liq<0?'Pago':'';
   try{Fin.marcar(DB,'rendaExtra',NOME_DIF,true)}catch(x){}
+  gravarSaldoConta(vSaldo);
   cmo();
-  toast('Saldo de '+MN[m].toLowerCase()+' acertado com o banco',function(){d.values[m]=dA;e.values[m]=eA;d.status[m]=sA;toast('Desfeito');R()});
+  toast('Saldo de '+MN[m].toLowerCase()+' acertado com o banco',function(){d.values[m]=dA;e.values[m]=eA;d.status[m]=sA;Fin.setConfig(DB,{saldoConta:scAntes===undefined?null:scAntes});toast('Desfeito');R()});
   R()}
 // ícone da reserva pelo nome (o gi() geral classifica como despesa e cai no alfinete)
 function icRes(n){var t=semAcento(n);if(/viag|ferias/.test(t))return '✈️';if(/poupan/.test(t))return '🐷';if(/casa|reforma|movel/.test(t))return '🏠';if(/carro|moto/.test(t))return '🚗';if(/presente|natal/.test(t))return '🎁';if(/estud|curso|facul/.test(t))return '🎓';return '🛡️'}
