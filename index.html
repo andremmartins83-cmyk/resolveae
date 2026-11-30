@@ -1875,13 +1875,7 @@ function pgD(m){
   var abP=secAberta('pp');
   if(!fch)h+='<section class="card pp" id="ppCard">'+secCab('pp',abP,'<h2><span class="dot dot-pg" aria-hidden="true"></span>Contas a pagar'+(PP.nAb?' <span class="tcb br2">'+PP.nAb+'</span>':'')+'</h2><span class="card-m">'+mes+'</span>');
   h+=(fch?'':htmlPPResumo(PP)+(abP?htmlPPLista(PP,mes):'')+'</section>')+'</div><div>';
-  // maiores despesas
-  var top=y.despesas.filter(function(x){return x.values[m]>0&&stD(x,m)!=='N/A'}).map(function(x){return{d:x,v:x.values[m]}}).concat(pm2.map(function(p){return{p:p,v:p.valor}}));
-  top.sort(function(a,b){return b.v-a.v});
-  h+='<section class="card"><div class="card-h"><h2>Maiores despesas</h2><button class="lk" onclick="gp(\'controle\')">Previsto x realizado'+svg('chev')+'</button></div><ul class="lst">';
-  top.slice(0,6).forEach(function(it){h+=it.d?linhaDesp(it.d,m,{semFim:1,tipo:1}):linhaParc(it.p,ym,{semFim:1})});
-  if(!top.length)h+='<li class="vazio">Nada previsto em '+mes+'.</li>';
-  h+='</ul></section></div></div></div>';
+  h+='</div></div></div>';
   return h;
 }
 function celStatus(st,v,fut){var sc='st-e',sx='—';if(st==='Pago'){sc='st-p';sx='✓ '+fs(v)}else if(st==='Pendente'){sc=fut?'st-e st-fu':'st-pe';sx=fs(v)}else if(st==='Parcial'){sc='st-pa';sx='◐ '+fs(v)}else if(st==='N/A'){sc='st-n';sx='N/A'}else if(v>0){sc='st-e';sx=fs(v)}else{sc='st-e st-z'}return[sc,sx]}
@@ -2272,6 +2266,14 @@ function gCard(id,tit,sub,corpo,fw){return '<div class="ch gch'+(fw?' fw':'')+'"
 function gKpi(l,v,s,cls,na){return '<div class="'+(na?'na':'')+'"><div class="sx-l">'+l+'</div><div class="sx-v '+(cls||'')+'">'+v+'</div><div class="sx-s">'+s+'</div></div>'}
 function gRd(t,pares){return '<b>'+esc(t)+'</b>'+pares.map(function(p){return ' · '+(p[2]?'<span class="ld" style="background:'+p[2]+'"></span>':'')+esc(p[0])+' <b>'+p[1]+'</b>'}).join('')}
 
+// v60: Maiores despesas do mês (saiu do Início, fica na aba Gastos dos gráficos)
+function htmlMaioresDesp(m){var y=Y(),ym=Fin.ym(DB.curYear,m),pm2=PM(m),mes=MN[m].toLowerCase();
+  var top=y.despesas.filter(function(x){return x.values[m]>0&&stD(x,m)!=='N/A'}).map(function(x){return{d:x,v:x.values[m]}}).concat(pm2.map(function(p){return{p:p,v:p.valor}}));
+  top.sort(function(a,b){return b.v-a.v});
+  var h='<section class="card" id="mdCard"><div class="card-h"><h2>Maiores despesas · '+mes+'</h2><button class="lk" onclick="gp(\'controle\')">Previsto x realizado'+svg('chev')+'</button></div><ul class="lst">';
+  top.slice(0,6).forEach(function(it){h+=it.d?linhaDesp(it.d,m,{semFim:1,tipo:1}):linhaParc(it.p,ym,{semFim:1})});
+  if(!top.length)h+='<li class="vazio">Nada previsto em '+mes+'.</li>';
+  return h+'</ul></section>'}
 function pgG(m){
   var ano=String(DB.curYear),ms=[0,1,2,3,4,5,6,7,8,9,10,11],tab=UI.gTab||'resumo',h='<div class="pg on">';
   var hA=hojeAno(),hM=hojeMes(),nx=gNext(hA,hM),aMax=gAnoMax();
@@ -2317,6 +2319,7 @@ function pgG(m){
   }
 
   if(tab==='gastos'){
+    h+=htmlMaioresDesp(m);
     var g=gCats(ano,m),tt=T(m),top=g.lista.slice(0,6),resto=g.lista.slice(6),rv=0;resto.forEach(function(c){rv+=c.v});
     var fat=top.map(function(c,i){return {n:c.n,v:c.v,c:GPAL[i],k:c.k}});if(rv)fat.push({n:'Outras categorias',v:rv,c:GOUT,k:''});
     // 2. rosca
