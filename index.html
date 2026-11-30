@@ -255,6 +255,17 @@ details.blk .grp-b{border-top:1px solid var(--bl)}
 .qd-cl{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#B9C6AB}
 .qd-cl b{font-family:var(--mono);font-size:15px;letter-spacing:0;text-transform:none;color:#EEF2E8}.qd-cl b.wn{color:#F3C77B}.qd-cl b.al{color:#F2A08F}.qd-cl b.mu{font-family:inherit;font-size:12.5px;font-weight:600;color:#93A285}
 .qd-bar{height:4px;border-radius:99px;background:rgba(255,255,255,.1);margin:8px 0 6px;overflow:hidden}.qd-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#4F7D2F,#9FD07C);transition:width var(--d3) var(--ease)}.qd-bar.over i{background:linear-gradient(90deg,#C2553F,#F2A08F)}
+/* v54: seções recolhíveis, logos e lista suspensa de categoria */
+.sec-h{width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}.sec-h:focus-visible{outline:2px solid var(--b5);outline-offset:-2px}
+.sec-cv{display:flex;align-items:center;justify-content:center;width:28px;height:28px;color:var(--t3);transition:transform var(--d2) var(--ease)}.sec-cv .i{width:18px;height:18px}.sec-cv.on{transform:rotate(90deg)}
+.card.rc>.sec-h[aria-expanded="false"]{border-bottom:0}
+img.selo{display:block;border-radius:22%;object-fit:cover;background:#fff;flex:0 0 auto}
+#md{overflow-x:hidden}#md input,#md select,#md textarea{max-width:100%;min-width:0}#md input[type=date]{width:100%;display:block}
+.lc-combo{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:0 14px;border:1px solid var(--bd);border-radius:var(--rs);background:var(--wh);font:inherit;font-size:16px;color:var(--tx);cursor:pointer;text-align:left}
+.lc-combo .lc-cb-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lc-combo .lc-cb-t.mu{color:var(--t3)}.lc-combo .i{width:18px;height:18px;flex:0 0 auto;color:var(--t2)}.lc-combo[aria-expanded="true"]{border-color:#4F7D2F;box-shadow:0 0 0 4px rgba(79,125,47,.12)}
+.lc-dd{display:none;margin-top:8px;padding:8px;border:1px solid var(--bd);border-radius:var(--rs);background:var(--wh)}.lc-dd.on{display:block}
+#lcDD .lc-grid{flex-direction:column;flex-wrap:nowrap;max-height:min(46vh,300px);overflow-y:auto;gap:2px;margin-top:8px}
+#lcDD .lc-cat{width:100%;justify-content:flex-start;border:0;border-radius:10px;min-height:44px;background:none}#lcDD .lc-cat:hover,#lcDD .lc-cat.on{background:var(--ap);color:var(--tx)}#lcDD .lc-cat.nova{border-top:1px solid var(--bl);border-radius:0;color:var(--b6)}
 /* v53: ícone desenhado de conta */
 .ic-svg{display:block}
 /* cards de receber e pagar: ponto de cor no título, a mesma cor da linha do quadro */
@@ -865,12 +876,15 @@ function icoItem(cat,ck){var c=ck?cartaoPorChave(ck):null;if(c)return '<span cla
 // Para acrescentar: uma linha com k (chave), n (nome), bg/fg (cores), t (texto do selo), fs (tamanho do texto)
 // e chaves (palavras que casam com o nome da conta ou o credor da dívida, sem acento).
 var EMPRESAS=[
-  {k:'casasbahia',n:'Casas Bahia',bg:'#0039A6',fg:'#fff',t:'CB',fs:11,chaves:['casas bahia']},
-  {k:'enel',n:'Enel',bg:'#D6007A',fg:'#fff',t:'enel',fs:8.5,chaves:['enel','luz']},
-  {k:'sabesp',n:'Sabesp',bg:'#0071BC',fg:'#fff',t:'sabesp',fs:6.4,chaves:['sabesp','agua']},
-  {k:'claro',n:'Claro',bg:'#DA291C',fg:'#fff',t:'claro',fs:7.5,chaves:['claro']},
-  {k:'ademicon',n:'Ademicon',bg:'#0B2E5C',fg:'#fff',t:'ad',fs:11,chaves:['ademicon','consorcio']},
-  {k:'amil',n:'Amil',bg:'#0047BB',fg:'#fff',t:'amil',fs:8.5,chaves:['amil','convenio']}
+  {k:'casasbahia',n:'Casas Bahia',bg:'#0039A6',fg:'#fff',t:'CB',fs:11,logo:'casasbahia.png',chaves:['casas bahia']},
+  {k:'enel',n:'Enel',bg:'#D6007A',fg:'#fff',t:'enel',fs:8.5,logo:'enel.png',chaves:['enel','luz']},
+  {k:'sabesp',n:'Sabesp',bg:'#0071BC',fg:'#fff',t:'sabesp',fs:6.4,logo:'sabesp.png',chaves:['sabesp','agua']},
+  {k:'claro',n:'Claro',bg:'#DA291C',fg:'#fff',t:'claro',fs:7.5,logo:'claro.png',chaves:['claro']},
+  {k:'ademicon',n:'Ademicon',bg:'#0B2E5C',fg:'#fff',t:'ad',fs:11,logo:'ademicon.png',chaves:['ademicon','consorcio']},
+  {k:'amil',n:'Amil',bg:'#0047BB',fg:'#fff',t:'amil',fs:8.5,logo:'amil.png',chaves:['amil','convenio']},
+  {k:'quintoandar',n:'QuintoAndar',bg:'#3843D0',fg:'#fff',t:'5A',fs:11,logo:'quintoandar.png',chaves:['quintoandar','quinto andar','aluguel']},
+  {k:'mercadolivre',n:'Mercado Livre',bg:'#FFE600',fg:'#2D3277',t:'ML',fs:11,logo:'mercadolivre.png',chaves:['mercado livre','compras online']},
+  {k:'shopee',n:'Shopee',bg:'#EE4D2D',fg:'#fff',t:'S',fs:13,logo:'shopee.png',chaves:['shopee']}
 ];
 // Ícones especiais desenhados aqui (escolhíveis na edição como as empresas)
 var ICO_CONTA=[
@@ -1417,9 +1431,10 @@ function filtR(){if(DB.fR==='fixa')return Y().renda.filter(function(r){return r.
 // Catálogo de bancos com selo desenhado (cor + sigla; NÃO são os logos oficiais).
 // Os cartões de cada conta moram na configuração (Fin.cartoesDe); conta antiga = os 3 originais.
 var CATALOGO_CARTOES=[
-  {k:'nubank',n:'Nubank',bg:'#820AD1',fg:'#fff',t:'nu',fs:11},
-  {k:'itau',n:'Itaú',bg:'#EC7000',fg:'#fff',t:'itaú',fs:8.5},
-  {k:'santander',n:'Santander',bg:'#EC0000',fg:'#fff',t:'S',fs:13},
+  {k:'nubank',n:'Nubank',bg:'#820AD1',fg:'#fff',t:'nu',fs:11,logo:'nubank.jpg'},
+  {k:'itau',n:'Itaú',bg:'#EC7000',fg:'#fff',t:'itaú',fs:8.5,logo:'itau.png'},
+  {k:'santander',n:'Santander',bg:'#EC0000',fg:'#fff',t:'S',fs:13,logo:'santander.png'},
+  {k:'casasbahia',n:'Casas Bahia',bg:'#0039A6',fg:'#fff',t:'CB',fs:11,logo:'casasbahia.png'},
   {k:'inter',n:'Banco Inter',bg:'#FF7A00',fg:'#fff',t:'inter',fs:7.5},
   {k:'c6',n:'C6 Bank',bg:'#242424',fg:'#fff',t:'C6',fs:11},
   {k:'bradesco',n:'Bradesco',bg:'#CC092F',fg:'#fff',t:'b',fs:15},
@@ -1438,7 +1453,7 @@ var CATALOGO_CARTOES=[
   {k:'pan',n:'Banco Pan',bg:'#00A3E0',fg:'#fff',t:'pan',fs:9}];
 var CORES_CARTAO=['#4F7D2F','#2C76A8','#8E52B0','#C2483A','#D9921F','#1FA394','#5B6470'];
 function siglaCartao(n){var pal=Fin.normNome(n).replace(/[^a-z0-9 ]/g,' ').trim().split(/\s+/).filter(function(x){return x&&!/^(cartao|banco|de|do|da)$/.test(x)});var t=pal.length>1?(pal[0].charAt(0)+pal[1].charAt(0)):(pal[0]||'?').slice(0,2);return t.toUpperCase()}
-function visualCartao(c){for(var i=0;i<CATALOGO_CARTOES.length;i++)if(CATALOGO_CARTOES[i].k===c.k){var v=CATALOGO_CARTOES[i];return{k:c.k,n:c.n,dia:c.dia,bg:v.bg,fg:v.fg,t:v.t,fs:v.fs}}
+function visualCartao(c){for(var i=0;i<CATALOGO_CARTOES.length;i++)if(CATALOGO_CARTOES[i].k===c.k){var v=CATALOGO_CARTOES[i];return{k:c.k,n:c.n,dia:c.dia,bg:v.bg,fg:v.fg,t:v.t,fs:v.fs,logo:v.logo}}
   return{k:c.k,n:c.n,dia:c.dia,bg:CORES_CARTAO[parseInt(hashTxt(c.k),36)%CORES_CARTAO.length],fg:'#fff',t:siglaCartao(c.n),fs:11}}
 // 'vence 03/12' (ou 'venceu 03/12' se já passou e falta pagar); '' se o cartão não tem dia
 function vencFatTxt(c,m,paga){var v=Fin.vencFatura(c,DB.curYear,m);if(!v)return '';var p=v.split('-'),t=p[2]+'/'+p[1],hj=diaLocal(Date.now());return (!paga&&v<hj)?'<b style="color:var(--r6)">venceu '+t+'</b>':'vence '+t}
@@ -1448,7 +1463,7 @@ function aplicarCartoes(){CARTOES=Fin.usarCartoes(DB).map(visualCartao)}
 function cartaoPadrao(){return CARTOES.length?CARTOES[0].k:'outro'}
 function cartaoPorChave(k){for(var i=0;i<CARTOES.length;i++)if(CARTOES[i].k===k)return CARTOES[i];return null}
 function cartaoDe(txt){return cartaoPorChave(Fin.cartaoDe(txt))}
-function selo(c,tam){tam=tam||28;return '<svg class="selo" width="'+tam+'" height="'+tam+'" viewBox="0 0 28 28" role="img" aria-label="'+esc(c.n)+'"><rect width="28" height="28" rx="7" fill="'+c.bg+'"/><text x="14" y="14" dy=".36em" text-anchor="middle" font-family="-apple-system,Segoe UI,Arial,sans-serif" font-weight="700" font-size="'+c.fs+'" fill="'+c.fg+'">'+esc(c.t)+'</text></svg>'}
+function selo(c,tam){tam=tam||28;if(c&&c.logo)return '<img class="selo selo-img" src="marcas/'+c.logo+'" width="'+tam+'" height="'+tam+'" alt="'+esc(c.n)+'" role="img" aria-label="'+esc(c.n)+'" decoding="async">';return '<svg class="selo" width="'+tam+'" height="'+tam+'" viewBox="0 0 28 28" role="img" aria-label="'+esc(c.n)+'"><rect width="28" height="28" rx="7" fill="'+c.bg+'"/><text x="14" y="14" dy=".36em" text-anchor="middle" font-family="-apple-system,Segoe UI,Arial,sans-serif" font-weight="700" font-size="'+c.fs+'" fill="'+c.fg+'">'+esc(c.t)+'</text></svg>'}
 // origem do lançamento guarda o cartão: 'app:nubank'
 function cartaoLanc(l){var o=String(l&&l.origem||''),k=o.indexOf(':')>0?o.split(':')[1]:'';return k?cartaoDe(k):null}
 function chipsCartao(sel,comPix){var h='<div class="cartoes" role="radiogroup" aria-label="Cartão">';
@@ -1716,8 +1731,14 @@ function linhaGrpRec(P,m){var ab=!!UI.abertos['rc-reemb'],n=P.G.length,nAb=P.G.f
   var h='<li class="row rc-g'+(fl>0?'':' pago')+'"><button class="row-main" data-acao="rc-grp" aria-expanded="'+ab+'"><span class="ic">'+ic3d('💰')+'</span><span class="row-tx"><span class="row-t">Reembolsos</span><span class="row-s">'+sub.join(' · ')+'</span></span><span class="row-v po">'+fm(Fin.r(fl>0?fl:P.gTot))+'</span></button><span class="row-end">'+(fl>0?'<span class="rc-cv'+(ab?' on':'')+'" aria-hidden="true">'+svg(ab?'down':'chev')+'</span>':'<span title="Recebido">'+ring('ok')+'</span>')+'</span></li>';
   if(ab)h+=P.G.map(function(it){return linhaRec(it,m,1)}).join('');
   return h}
+// v54: seções recolhíveis; começam recolhidas e o estado fica no aparelho ('secoes' no armazenamento local)
+function secoesEstado(){try{var o=JSON.parse(lsGet('secoes')||'{}');return o&&typeof o==='object'?o:{}}catch(e){return {}}}
+function secAberta(k){return !!secoesEstado()[k]}
+function secAlternar(k){var o=secoesEstado();if(o[k])delete o[k];else o[k]=1;lsSet('secoes',JSON.stringify(o));R()}
+function secCab(k,aberta,miolo){return '<button type="button" class="card-h sec-h" data-acao="sec-tg" data-k="'+k+'" aria-expanded="'+aberta+'">'+miolo+'<span class="sec-cv'+(aberta?' on':'')+'" aria-hidden="true">'+svg('chev')+'</span></button>'}
 function htmlReceber(P,m,mes){var ab=P.L.filter(function(x){return x.ab}),pg=P.L.filter(function(x){return !x.ab}),hs=function(a){return a.map(function(x){return linhaRec(x,m)}).join('')},g=P.G.length?linhaGrpRec(P,m):'',gAb=P.gFalta>0;
-  var h='<section class="card rc" id="rcCard"><div class="card-h"><h2><span class="dot dot-rc" aria-hidden="true"></span>Contas a receber'+(P.nAb?' <span class="tcb br2 tcb-rc">'+P.nAb+'</span>':'')+'</h2><span class="card-m">falta <b>'+fm(Fin.r(P.falta))+'</b></span></div>';
+  var ab0=secAberta('rc'),h='<section class="card rc" id="rcCard">'+secCab('rc',ab0,'<h2><span class="dot dot-rc" aria-hidden="true"></span>Contas a receber'+(P.nAb?' <span class="tcb br2 tcb-rc">'+P.nAb+'</span>':'')+'</h2><span class="card-m">falta <b>'+fm(Fin.r(P.falta))+'</b></span>');
+  if(!ab0)return h+'</section>';
   if(!P.L.length&&!P.G.length)return h+'<div class="vazio" style="padding:22px 18px">'+svg('cal')+'<b>Nenhuma entrada prevista em '+mes+'</b>As entradas vêm das linhas de Renda do planejamento.</div></section>';
   if(ab.length||gAb)h+='<ul class="lst">'+(gAb?g:'')+hs(ab)+'</ul>';
   else h+='<div class="vazio" style="padding:18px">'+svg('ok')+'<b>Tudo recebido em '+mes+'</b></div>';
@@ -1827,8 +1848,9 @@ function pgD(m){
   var h='<div class="pg on">'+avisoAnoNovo()+htmlQuadro(m,PP,RC);
   if(c.at)h+='<div class="ins al"><span class="em">'+svg('clock')+'</span><button class="lk" onclick="gp(\'dividas\')">Ver dívidas</button><strong>'+plural(c.at,'dívida')+'</strong> com parcela vencida sem pagamento.</div>';
   h+='<div class="g3"><div>'+htmlReceber(RC,m,mes);
-  h+='<section class="card pp" id="ppCard"><div class="card-h"><h2><span class="dot dot-pg" aria-hidden="true"></span>Contas a pagar'+(PP.nAb?' <span class="tcb br2">'+PP.nAb+'</span>':'')+'</h2><span class="card-m">'+mes+'</span></div>';
-  h+=htmlPPResumo(PP)+htmlPPLista(PP,mes)+'</section></div><div>';
+  var abP=secAberta('pp');
+  h+='<section class="card pp" id="ppCard">'+secCab('pp',abP,'<h2><span class="dot dot-pg" aria-hidden="true"></span>Contas a pagar'+(PP.nAb?' <span class="tcb br2">'+PP.nAb+'</span>':'')+'</h2><span class="card-m">'+mes+'</span>');
+  h+=htmlPPResumo(PP)+(abP?htmlPPLista(PP,mes):'')+'</section></div><div>';
   // maiores despesas
   var top=y.despesas.filter(function(x){return x.values[m]>0&&stD(x,m)!=='N/A'}).map(function(x){return{d:x,v:x.values[m]}}).concat(pm2.map(function(p){return{p:p,v:p.valor}}));
   top.sort(function(a,b){return b.v-a.v});
@@ -2640,6 +2662,8 @@ var ACOES={
   'conf-banco':function(){abrirConfBanco()},
   'saldo-at':function(){abrirSaldoConta()},
   'rc-rec':function(d){abrirRecebido(d.id,Number(d.m))},
+  'sec-tg':function(d){secAlternar(d.k)},
+  'lc-dd':function(){lcComboAlternar()},
   'loja-ver':function(d){var k='loja|'+d.n;UI.abertos[k]=!UI.abertos[k];R()},
   'loja-pagar':function(d){pagarLojaUI(d.n,d.ym)},
   'loja-desf':function(d){desfazerLojaUI(d.n,d.ym)},
@@ -3573,7 +3597,7 @@ function dataPadrao(){
   return DB.curYear+'-'+pad2(DB.mo+1)+'-01';
 }
 
-function abrirLanc(){LC.tipo='despesa';LC.cat='';LC.k='';LC.extras=[];LC.cartao='';csb();om(htmlLanc());setTimeout(function(){var e=document.getElementById('lcV');if(e)e.focus()},mob()?60:140)}
+function abrirLanc(){LC.tipo='despesa';LC.cat='';LC.k='';LC.extras=[];LC.cartao='';csb();om(htmlLanc());lcCombo();setTimeout(function(){var e=document.getElementById('lcV');if(e)e.focus()},mob()?60:140)}
 function htmlLanc(){
   var bt=function(t,txt){return '<button class="tgl-o '+(LC.tipo===t?'on':'')+'" aria-pressed="'+(LC.tipo===t)+'" onclick="lcTipo(\''+t+'\')">'+txt+'</button>'};
   var topo='<h3>Lançar</h3>'+'<div class="tgl" role="group" aria-label="Tipo de lançamento" style="margin-bottom:8px">'+bt('despesa','Pix ou débito')+bt('divida','Crédito')+bt('renda','Entrada')+bt('reserva','Reserva')+'</div>';
@@ -3729,9 +3753,21 @@ function catBtns(){
     var ic=gi(n);
     return '<button type="button" class="lc-cat'+(LC.cat===n?' on':'')+'" role="option" aria-selected="'+(LC.cat===n)+'" onclick="lcCat(this,'+i+')"><span class="e">'+ic[0]+'</span><span class="n">'+esc(n)+'</span></button>';
   }).join('');
-  return htm+'<button type="button" class="lc-cat nova" role="option" aria-selected="false" onclick="lcNovaCat()">'+svg('plus')+'<span class="n">Outra categoria</span></button>';
+  return htm+'<button type="button" class="lc-cat nova" role="option" aria-selected="false" onclick="lcNovaCat()">'+svg('plus')+'<span class="n">Nova categoria</span></button>';
 }
-function lcFiltrar(){document.getElementById('lcG').innerHTML=(LC.tipo==='despesa'||LC.tipo==='divida')?grpBtns():catBtns()}
+// v54: a grade de categorias vira uma lista suspensa: campo com seta; aberta, busca no topo, lista rolável e
+// "+ Nova" no fim. Reaproveita a mesma lista (#lcG) e as mesmas funções de escolha em todos os formulários.
+function lcCombo(){var g=document.getElementById('lcG');if(!g||document.getElementById('lcCatBtn'))return;var f=document.getElementById('lcF'),fd=g.parentElement,lb=fd.querySelector('label');
+  var bt=document.createElement('button');bt.type='button';bt.id='lcCatBtn';bt.className='lc-combo';bt.setAttribute('data-acao','lc-dd');bt.setAttribute('aria-expanded','false');bt.setAttribute('aria-controls','lcDD');
+  var dd=document.createElement('div');dd.id='lcDD';dd.className='lc-dd';
+  if(!f){f=document.createElement('input');f.type='search';f.id='lcF';f.className='inp';f.placeholder='Buscar';f.autocomplete='off';f.setAttribute('oninput','lcFiltroLocal()')}
+  var ref=f.parentNode===fd?f:g;fd.insertBefore(bt,ref);fd.insertBefore(dd,ref);dd.appendChild(f);dd.appendChild(g);if(lb)lb.setAttribute('for','lcCatBtn');lcComboTxt()}
+function lcComboTxt(){var bt=document.getElementById('lcCatBtn');if(!bt)return;var vazio=LC.tipo==='reserva'?'Escolher a reserva':'Escolher a categoria';
+  bt.innerHTML='<span class="lc-cb-t'+(LC.cat?'':' mu')+'">'+esc(LC.cat||vazio)+'</span>'+svg('down')}
+function lcComboAlternar(on){var dd=document.getElementById('lcDD'),bt=document.getElementById('lcCatBtn');if(!dd||!bt)return;if(on===undefined)on=!dd.classList.contains('on');dd.classList.toggle('on',on);bt.setAttribute('aria-expanded',String(on))}
+function lcComboFechar(){lcComboAlternar(false);lcComboTxt()}
+function lcFiltroLocal(){var q=semAcento((document.getElementById('lcF')||{}).value||''),bs=document.querySelectorAll('#lcG .lc-cat');for(var i=0;i<bs.length;i++){if(bs[i].classList.contains('nova'))continue;bs[i].style.display=!q||semAcento(bs[i].textContent).indexOf(q)>=0?'':'none'}}
+function lcFiltrar(){if(LC.tipo==='reserva'){lcFiltroLocal();return}document.getElementById('lcG').innerHTML=(LC.tipo==='despesa'||LC.tipo==='divida')?grpBtns():catBtns()}
 function nomeCat(k){var n='';Fin.categorias(DB).forEach(function(c){if(c.k===k)n=c.n});return n}
 // categorias de gasto como grupos: as mais usadas nos lançamentos primeiro
 function grpBtns(){var usos={},cats=Fin.categorias(DB).filter(function(c){return c.k!=='renda'});
@@ -3740,10 +3776,10 @@ function grpBtns(){var usos={},cats=Fin.categorias(DB).filter(function(c){return
   cats.sort(function(a,b){var d=(usos[b.k]||0)-(usos[a.k]||0);return d||ordem[a.k]-ordem[b.k]});
   var f=semAcento((document.getElementById('lcF')||{}).value||'');
   return cats.filter(function(c){return !f||semAcento(c.n).indexOf(f)>=0}).map(function(c){return '<button type="button" class="lc-cat'+(LC.k===c.k?' on':'')+'" role="option" aria-selected="'+(LC.k===c.k)+'" data-k="'+esc(c.k)+'" onclick="lcGrupo(this)"><span class="e">'+ic3d(c.icone)+'</span><span class="n">'+esc(c.n)+'</span></button>'}).join('')}
-function lcGrupo(el){LC.k=el.dataset.k;LC.cat=nomeCat(LC.k);var b=el.parentElement.querySelectorAll('.lc-cat');for(var i=0;i<b.length;i++){b[i].classList.remove('on');b[i].setAttribute('aria-selected','false')}el.classList.add('on');el.setAttribute('aria-selected','true');var er=document.getElementById('fdErr');if(er)er.remove()}
+function lcGrupo(el){LC.k=el.dataset.k;LC.cat=nomeCat(LC.k);var b=el.parentElement.querySelectorAll('.lc-cat');for(var i=0;i<b.length;i++){b[i].classList.remove('on');b[i].setAttribute('aria-selected','false')}el.classList.add('on');el.setAttribute('aria-selected','true');var er=document.getElementById('fdErr');if(er)er.remove();lcComboFechar()}
 function lcTipo(t){
   var g=function(id){return (document.getElementById(id)||{}).value||''},v=g('lcV'),o=g('lcO')||g('lcN'),d=g('lcD');
-  LC.tipo=t;LC.cat='';LC.k='';LC.extras=[];LC.cartao=t==='divida'?(LC.cartao&&LC.cartao!==''?LC.cartao:cartaoPadrao()):(LC.cartao==='outro'?'':LC.cartao);om(htmlLanc());
+  LC.tipo=t;LC.cat='';LC.k='';LC.extras=[];LC.cartao=t==='divida'?(LC.cartao&&LC.cartao!==''?LC.cartao:cartaoPadrao()):(LC.cartao==='outro'?'':LC.cartao);om(htmlLanc());lcCombo();
   var put=function(id,x){var e=document.getElementById(id);if(e&&x)e.value=x};
   put('lcV',v);put('lcO',o);put('lcN',o);put('lcD',d);lcBotao();
 }
@@ -3793,7 +3829,7 @@ function lcCat(el,i){
   for(var k=0;k<b.length;k++){b[k].classList.remove('on');b[k].setAttribute('aria-selected','false')}
   el.classList.add('on');el.setAttribute('aria-selected','true');
   var er=document.getElementById('fdErr');if(er)er.remove();
-  lcRtSync();
+  lcRtSync();lcComboFechar();
 }
 // Entrada: o "Tipo de entrada" acompanha a classificação que a conta já tem (antes ficava sempre em Renda
 // e, ao lançar, tirava a conta de Empréstimo recebido ou de Extra sem a pessoa pedir)
@@ -3806,6 +3842,7 @@ function lcRtSync(){
 }
 function lcNovaCat(){
   document.getElementById('lcG').innerHTML='<div class="lc-nc"><input type="text" id="lcNC" class="inp" placeholder="'+(LC.tipo==='reserva'?'Ex.: Viagem de férias':'Nome da categoria')+'" enterkeyhint="done" onkeydown="if(event.key===\'Enter\'){event.preventDefault();lcConfCat()}"><button type="button" class="btn btn-p" style="flex:0 0 auto" onclick="lcConfCat()">Usar</button></div>';
+  lcComboAlternar(true);   // a caixa do nome fica dentro da lista suspensa: abre a lista
   setTimeout(function(){var e=document.getElementById('lcNC');if(e)e.focus()},60);
 }
 function lcConfCat(){
@@ -3815,6 +3852,7 @@ function lcConfCat(){
   LC.cat=v;
   var f=document.getElementById('lcF');if(f)f.value='';
   document.getElementById('lcG').innerHTML=LC.tipo==='reserva'?resBtns():catBtns();
+  lcComboFechar();
 }
 function salvarLanc(){
   if(LC.tipo==='divida'){salvarDividaLanc();return}
