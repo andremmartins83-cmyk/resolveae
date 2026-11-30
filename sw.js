@@ -1,7 +1,7 @@
 // Service worker do Resolve Aê
 // Regra: guarda a casca do app para abrir offline, mas NUNCA guarda dado da planilha.
 // Ao publicar mudanca no app, suba o numero da versao abaixo.
-const VERSAO = 'resolveae-v54';
+const VERSAO = 'resolveae-v55';
 const CASCA = [
   './',
   './index.html',
@@ -27,7 +27,19 @@ const CASCA = [
   './marcas/quintoandar.png',
   './marcas/sabesp.png',
   './marcas/santander.png',
-  './marcas/shopee.png'
+  './marcas/shopee.png',
+  './marcas/wellhub.png',
+  './marcas/netflix.png',
+  './marcas/icloud.png',
+  './marcas/spotify.png',
+  './marcas/hob.png',
+  './marcas/lumini.png',
+  './marcas/reembolso.jpg',
+  './marcas/localiza.png',
+  './marcas/uber.png',
+  './marcas/99food.png',
+  './marcas/ifood.png',
+  './marcas/alelo.png'
 ];
 
 self.addEventListener('install', e => {

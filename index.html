@@ -884,7 +884,19 @@ var EMPRESAS=[
   {k:'amil',n:'Amil',bg:'#0047BB',fg:'#fff',t:'amil',fs:8.5,logo:'amil.png',chaves:['amil','convenio']},
   {k:'quintoandar',n:'QuintoAndar',bg:'#3843D0',fg:'#fff',t:'5A',fs:11,logo:'quintoandar.png',chaves:['quintoandar','quinto andar','aluguel']},
   {k:'mercadolivre',n:'Mercado Livre',bg:'#FFE600',fg:'#2D3277',t:'ML',fs:11,logo:'mercadolivre.png',chaves:['mercado livre','compras online']},
-  {k:'shopee',n:'Shopee',bg:'#EE4D2D',fg:'#fff',t:'S',fs:13,logo:'shopee.png',chaves:['shopee']}
+  {k:'shopee',n:'Shopee',bg:'#EE4D2D',fg:'#fff',t:'S',fs:13,logo:'shopee.png',chaves:['shopee']},
+  {k:'wellhub',n:'Wellhub',bg:'#F6416C',fg:'#fff',t:'W',fs:13,logo:'wellhub.png',chaves:['wellhub','gympass']},
+  {k:'netflix',n:'Netflix',bg:'#000000',fg:'#E50914',t:'N',fs:14,logo:'netflix.png',chaves:['netflix']},
+  {k:'icloud',n:'iCloud',bg:'#3693F3',fg:'#fff',t:'iC',fs:11,logo:'icloud.png',chaves:['icloud']},
+  {k:'spotify',n:'Spotify',bg:'#1DB954',fg:'#000',t:'S',fs:13,logo:'spotify.png',chaves:['spotify','spotfy']},
+  {k:'hob',n:'HOB',bg:'#000000',fg:'#fff',t:'HOB',fs:9,logo:'hob.png',chaves:['hob','salario lais','13. lais']},
+  {k:'lumini',n:'Lumini',bg:'#0F2233',fg:'#F26B1D',t:'L',fs:13,logo:'lumini.png',chaves:['lumini','salario andre','13. andre']},
+  {k:'reembolso',n:'Reembolso',bg:'#2F80ED',fg:'#fff',t:'R$',fs:11,logo:'reembolso.jpg',chaves:['reembolso','reembolsos']},
+  {k:'localiza',n:'Localiza',bg:'#00A651',fg:'#fff',t:'L',fs:13,logo:'localiza.png',chaves:['localiza']},
+  {k:'uber',n:'Uber',bg:'#000000',fg:'#fff',t:'Uber',fs:8,logo:'uber.png',chaves:['uber']},
+  {k:'99food',n:'99Food',bg:'#FFDD00',fg:'#000',t:'99',fs:12,logo:'99food.png',chaves:['99food','99 food']},
+  {k:'ifood',n:'iFood',bg:'#EA1D2C',fg:'#fff',t:'iF',fs:11,logo:'ifood.png',chaves:['ifood']},
+  {k:'alelo',n:'Alelo',bg:'#C4D600',fg:'#00553C',t:'alelo',fs:7,logo:'alelo.png',chaves:['alelo','beneficio saude','vale - beneficio']}
 ];
 // Ícones especiais desenhados aqui (escolhíveis na edição como as empresas)
 var ICO_CONTA=[
@@ -1725,10 +1737,10 @@ function itemReceber(id,m){var P=paraReceber(m),a=P.L.concat(P.G);for(var i=0;i<
 function linhaRec(it,m,sub0){var r=it.r,nm=sub0?nomeReemb(r.name):r.name,sub=[];
   if(!it.fl)sub.push('recebido');else if(it.rc>0)sub.push('recebido '+fm(Fin.r(it.rc))+' de '+fm(Fin.r(it.v)));
   var fim=it.fl>0?'<button class="chk" data-acao="rc-rec" data-id="'+esc(r.id)+'" data-m="'+m+'" aria-label="Marcar '+esc(nm)+' como recebido">'+ring()+'</button>':'<span title="Recebido">'+ring('ok')+'</span>';
-  return '<li class="row'+(it.fl>0?'':' pago')+(sub0?' rc-sub':'')+'"><button class="row-main" data-acao="eVR" data-tipo="renda" data-id="'+esc(r.id)+'" data-m="'+m+'"><span class="ic">'+gi(r.name)[0]+'</span><span class="row-tx"><span class="row-t">'+esc(nm)+'</span>'+(sub.length?'<span class="row-s">'+sub.join(' · ')+'</span>':'')+'</span><span class="row-v po">'+fm(Fin.r(it.fl>0?it.fl:it.v))+'</span></button><span class="row-end">'+fim+'</span></li>'}
+  return '<li class="row'+(it.fl>0?'':' pago')+(sub0?' rc-sub':'')+'"><button class="row-main" data-acao="eVR" data-tipo="renda" data-id="'+esc(r.id)+'" data-m="'+m+'"><span class="ic">'+(function(){var mk=marcaDe('r:'+Fin.normNome(r.name),[r.name]);return mk?icoMarca(mk):gi(r.name)[0]})()+'</span><span class="row-tx"><span class="row-t">'+esc(nm)+'</span>'+(sub.length?'<span class="row-s">'+sub.join(' · ')+'</span>':'')+'</span><span class="row-v po">'+fm(Fin.r(it.fl>0?it.fl:it.v))+'</span></button><span class="row-end">'+fim+'</span></li>'}
 function linhaGrpRec(P,m){var ab=!!UI.abertos['rc-reemb'],n=P.G.length,nAb=P.G.filter(function(x){return x.ab}).length,fl=P.gFalta;
   var sub=[plural(n,'pessoa')];if(fl>0&&nAb<n)sub.push(nAb+' a receber');if(!(fl>0))sub.push('tudo recebido');
-  var h='<li class="row rc-g'+(fl>0?'':' pago')+'"><button class="row-main" data-acao="rc-grp" aria-expanded="'+ab+'"><span class="ic">'+ic3d('💰')+'</span><span class="row-tx"><span class="row-t">Reembolsos</span><span class="row-s">'+sub.join(' · ')+'</span></span><span class="row-v po">'+fm(Fin.r(fl>0?fl:P.gTot))+'</span></button><span class="row-end">'+(fl>0?'<span class="rc-cv'+(ab?' on':'')+'" aria-hidden="true">'+svg(ab?'down':'chev')+'</span>':'<span title="Recebido">'+ring('ok')+'</span>')+'</span></li>';
+  var h='<li class="row rc-g'+(fl>0?'':' pago')+'"><button class="row-main" data-acao="rc-grp" aria-expanded="'+ab+'"><span class="ic">'+icoMarca(marcaPorChave('reembolso'))+'</span><span class="row-tx"><span class="row-t">Reembolsos</span><span class="row-s">'+sub.join(' · ')+'</span></span><span class="row-v po">'+fm(Fin.r(fl>0?fl:P.gTot))+'</span></button><span class="row-end">'+(fl>0?'<span class="rc-cv'+(ab?' on':'')+'" aria-hidden="true">'+svg(ab?'down':'chev')+'</span>':'<span title="Recebido">'+ring('ok')+'</span>')+'</span></li>';
   if(ab)h+=P.G.map(function(it){return linhaRec(it,m,1)}).join('');
   return h}
 // v54: seções recolhíveis; começam recolhidas e o estado fica no aparelho ('secoes' no armazenamento local)
