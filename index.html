@@ -1154,10 +1154,13 @@ function aplicarNuvem(r,silencioso){
     SYNC.migracaoPendente=false;SYNC.ultimoEnviado=depois;
   }
   limparPendente();
+  var doWhats=SYNC.migracaoPendente?0:adotarWhats();   // gastos lançados pelo WhatsApp entram no planejado
+  SYNC.soWhats=doWhats?assinatura():'';
   salvarLocal();
-  if(!silencioso||antes!==depois)R();
+  if(!silencioso||antes!==depois||doWhats)R();
   if(SYNC.migracaoPendente)syncUI('erro','Planilha no formato antigo — toque aqui');
   else syncUI('ok','Sincronizado '+hora());
+  if(doWhats&&assinatura()!==SYNC.ultimoEnviado){marcarPendente();agendarEnvio()}
   talvezBoasVindas();
 }
 
@@ -1176,7 +1179,7 @@ function puxarDaNuvem(silencioso){
         DB.lancamentos=semExcluidos(r.lancamentos);
         SYNC.baseHash=r.hash;SYNC.baseTs=r.ts||Date.now();SYNC.baseItens=contarItens(nuvemParaV2(r));
         SYNC.pronto=true;SYNC.carregouNuvem=true;SYNC.alterouOffline=false;   // mexer antes da resposta não é conflito aqui (auditoria M3)
-        salvarLocal();R();agendarEnvio();
+        adotarWhats();salvarLocal();R();agendarEnvio();
         return true;
       }
       SYNC.alterouOffline=true;   // planilha mudou noutro aparelho: pergunta qual versão fica (fluxo existente)
@@ -1240,6 +1243,7 @@ function enviarAgora(){
       SYNC.liberouPerda=false;SYNC.migracaoPendente=false;SYNC.migracaoOk=false;
       if(assinatura()!==a){marcarPendente();agendarEnvio()}else{limparPendente();syncUI('ok','Salvo '+hora())}
     }
+    else if(r&&r.erro==='conflito'&&SYNC.soWhats&&SYNC.soWhats===a&&assinatura()===a){SYNC.soWhats='';SYNC.ultimoEnviado=a;limparPendente();puxarDaNuvem(true)}
     else if(r&&r.erro==='conflito'){NUVEM_PENDENTE=null;SYNC.hashServidor=r.hashServidor||'';syncUI('erro','Conflito — toque aqui');avisarConflito()}
     else if(r&&r.erro==='payload-v1'){syncUI('erro','Planilha recusou o formato antigo');avisar('Envio recusado','A planilha recusou o envio no formato antigo. Recarregue o app.')}
     else if(r&&r.erro==='years-vazio'){syncUI('erro','Envio vazio recusado')}
@@ -4008,7 +4012,25 @@ function delLanc(id){
 // versão: regra antiga. Antes, a regra inversa zerava um previsto que o lançamento só tinha consumido.
 var EFEITO_K='s';
 function idLanc(sufixo){return 'l'+Date.now()+'-'+Math.floor(Math.random()*10000)+(sufixo||'')}
-function tagLanc(l){var x=/^l\d{13}-\d+([esmca])r?$/.exec(String(l&&l.id||''));return x?x[1]:null}
+function tagLanc(l){var id=String(l&&l.id||''),x=/^l\d{13}-\d+([esmca])r?$/.exec(id);return x?x[1]:(RE_WHATS.test(id)?objOu(cfgRaw().whats)[id]||null:null)}
+// Lançamento vindo do WhatsApp (id termina em 'w'): chega da planilha sem ter mexido no planejado. O app soma
+// aqui, uma vez, pelas mesmas regras do Lançar, e guarda o tipo do efeito na config 'whats' = {id: tipo}, que
+// vai para a planilha no mesmo envio do planejado. A marca fica 45 dias; só soma lançamento de até 40 dias.
+var RE_WHATS=/^l\d{13}-\d+w$/;
+function marcarWhats(id,t){var mp={},de=objOu(cfgRaw().whats),lim=Date.now()-45*864e5;Object.keys(de).forEach(function(k){if(tsLanc({id:k})>=lim)mp[k]=de[k]});mp[id]=t;Fin.setConfig(DB,{whats:mp})}
+function adotarWhats(){
+  var mp=objOu(cfgRaw().whats),lim=Date.now()-40*864e5,todos=DB.lancamentos||[];
+  var novos=todos.filter(function(l){return RE_WHATS.test(String(l.id))&&!mp[l.id]&&tsLanc(l)>lim&&DB.years[String(l.ano)]});
+  if(!novos.length)return 0;
+  novos.sort(function(a,b){return String(a.id)<String(b.id)?-1:1});
+  // um de cada vez, na ordem em que foram lançados (a regra olha os outros lançamentos da categoria)
+  DB.lancamentos=todos.filter(function(l){return novos.indexOf(l)<0});TC={};
+  novos.forEach(function(l){
+    if(String(l.tipo||'despesa')!=='renda'){var n=Fin.normNome(l.categoria);Fin.categorias(DB).forEach(function(c){if(Fin.normNome(c.n)===n)Fin.linhaGrupo(DB,l.ano,c.k,true,/^credito:/.test(String(l.origem||''))?'cartao':undefined)})}
+    DB.lancamentos.push(l);TC={};somarNoPlano(l);TC={};
+  });
+  DB.lancamentos=todos;TC={};
+  return novos.length}
 function comTag(id,t){var s0=String(id),r=/r$/.test(s0)?'r':'';return s0.replace(/[esmca]?r?$/,'')+t+r}
 function chaveBase(it,l){return 'b:'+it.id+'|'+Fin.ym(l.ano,Number(l.mes))}
 function limiteEfeito(){return Date.now()-180*864e5}   // registros dos últimos 180 dias (e no máximo Fin.EFEITO_MAX)
@@ -4017,7 +4039,7 @@ function mudouStatus(x){var e=Fin.efeitoDe(DB,x.id);return !!(e&&e.s1!==undefine
 function linhaDoLanc(l){var y=DB.years[String(l.ano)];if(!y)return null;var lista=String(l.tipo||'despesa')==='renda'?y.renda:y.despesas,n=Fin.normNome(l.categoria);for(var i=0;i<lista.length;i++)if(Fin.normNome(lista[i].name)===n)return lista[i];return null}
 function somarNoPlano(l){var m=Number(l.mes),it0=linhaDoLanc(l),v0=it0?Fin.c(it0.values[m]||0):0,s0=it0&&it0.status?(it0.status[m]||''):'';
   var pre=tagLanc(l)==='m',mudou=lancNoPlano(l,1),it=linhaDoLanc(l),t=pre?'m':(mudou?EFEITO_K:'e');
-  l.id=comTag(l.id,t);
+  if(RE_WHATS.test(String(l.id)))marcarWhats(l.id,t);else l.id=comTag(l.id,t);
   if(mudou&&it){var rec={ym:Fin.ym(l.ano,m),t:Date.now()};
     if(t==='c')rec.d=Fin.c(it.values[m]||0)-v0;
     if(it.status&&(it.status[m]||'')!==s0){rec.s0=s0;rec.s1=it.status[m]||'';if(!Fin.efeitoDe(DB,chaveBase(it,l)))Fin.gravarEfeito(DB,chaveBase(it,l),{s:s0,t:Date.now()},limiteEfeito())}
